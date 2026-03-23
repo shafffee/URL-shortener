@@ -4,8 +4,7 @@
 #include <string>
 #include <optional>
 
-#include <userver/storages/postgres/component.hpp>  // Важно: включаем полное определение Postgres
-#include <userver/storages/postgres/component.hpp>  // Этот заголовок содержит полное определение
+#include <userver/storages/postgres/component.hpp>
 #include <userver/utils/assert.hpp>
 
 namespace my_url_shortener {
@@ -15,7 +14,6 @@ namespace {
     const int kShortCodeLength = 6;
 }
 
-// Реализация конструктора базового класса
 UrlShortenerBase::UrlShortenerBase(
     const userver::components::ComponentConfig& config,
     const userver::components::ComponentContext& component_context)
@@ -61,7 +59,7 @@ void UrlShortenerBase::IncrementClicks(const std::string& short_code) const {
 }
 
 std::string UrlShortenerBase::SaveUrl(const std::string& original_url) const {
-    // Проверить, сгенерирована ли уже такая ссылка
+    // Check if the same link has already been generated
     auto existing = pg_cluster_->Execute(
         userver::storages::postgres::ClusterHostType::kSlave,
         "SELECT short_code FROM url_shortener.urls WHERE original_url = $1",
@@ -72,7 +70,7 @@ std::string UrlShortenerBase::SaveUrl(const std::string& original_url) const {
         return existing.AsSingleRow<std::string>();
     }
     
-    // Если не сгенерирована - сделать короткую
+    // If it has not - generate a new one
     std::string short_code;
     bool unique = false;
     
@@ -94,14 +92,14 @@ std::string UrlShortenerBase::SaveUrl(const std::string& original_url) const {
     return short_code;
 }
 
-// Хендлер для создания коротких ссылок
+// handler for short urls creation
 std::string ShortenHandler::HandleRequestThrow(
     const userver::server::http::HttpRequest& request,
     userver::server::request::RequestContext&) const {
     
     auto& response = request.GetHttpResponse();
     
-    // Проверяем метод
+    // Check if method is allowed
     if (request.GetMethod() != userver::server::http::HttpMethod::kPost) {
         response.SetStatus(userver::server::http::HttpStatus::kMethodNotAllowed);
         return R"({"error": "Method not allowed. Use POST."})";
@@ -114,7 +112,7 @@ std::string ShortenHandler::HandleRequestThrow(
         return R"({"error": "URL parameter is required"})";
     }
     
-    // Простая валидация URL
+    // Simple url validation
     if (original_url.find("http://") != 0 && original_url.find("https://") != 0) {
         response.SetStatus(userver::server::http::HttpStatus::kBadRequest);
         return R"({"error": "Invalid URL format. URL must start with http:// or https://"})";
@@ -126,14 +124,14 @@ std::string ShortenHandler::HandleRequestThrow(
     return "{\"short_url\": \"/" + short_code + "\"}";
 }
 
-// Хендлер для редиректа
+// Handler for redirection
 std::string RedirectHandler::HandleRequestThrow(
     const userver::server::http::HttpRequest& request,
     userver::server::request::RequestContext&) const {
     
     auto& response = request.GetHttpResponse();
     
-    // Проверяем метод
+    // Check if method is allowed
     if (request.GetMethod() != userver::server::http::HttpMethod::kGet) {
         response.SetStatus(userver::server::http::HttpStatus::kMethodNotAllowed);
         return R"({"error": "Method not allowed. Use GET."})";
@@ -141,7 +139,7 @@ std::string RedirectHandler::HandleRequestThrow(
     
     const auto path = request.GetRequestPath();
     
-    // Убираем первый слеш, получаем короткий код
+    // Get short code
     if (path.size() <= 1) {
         response.SetStatus(userver::server::http::HttpStatus::kNotFound);
         return R"({"error": "Short URL not found"})";

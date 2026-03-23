@@ -4,14 +4,13 @@
 #include <userver/server/handlers/http_handler_base.hpp>
 #include <userver/storages/postgres/cluster.hpp>
 
-// Добавляем forward declaration для Postgres
 namespace userver::components {
 class Postgres;
 }
 
 namespace my_url_shortener {
 
-// Базовый класс с общей логикой работы с БД
+// Class for working with DB
 class UrlShortenerBase : public userver::server::handlers::HttpHandlerBase {
 public:
     UrlShortenerBase(const userver::components::ComponentConfig& config,
@@ -20,16 +19,16 @@ public:
     virtual ~UrlShortenerBase() = default;
 
 protected:
-    // Генерация короткого кода
+    // Generate short url
     std::string GenerateShortCode() const;
     
-    // Получение оригинальной ссылки по коду
+    // Get original url using a short one
     std::optional<std::string> GetOriginalUrl(const std::string& short_code) const;
     
-    // Сохранение новой ссылки
+    // Save 
     std::string SaveUrl(const std::string& original_url) const;
     
-    // Увеличение счетчика переходов
+    // Increase counter of clicks on url
     void IncrementClicks(const std::string& short_code) const;
 
     userver::storages::postgres::ClusterPtr pg_cluster_;
@@ -49,7 +48,7 @@ public:
                                    userver::server::request::RequestContext&) const override;
 };
 
-// Хендлер для редиректа по коротким ссылкам (GET /{short_code})
+// Handler for redirection (GET /{short_code})
 class RedirectHandler final : public UrlShortenerBase {
 public:
     static constexpr std::string_view kName = "handler-redirect";

@@ -13,7 +13,7 @@ StaticPageHandler::StaticPageHandler(const userver::components::ComponentConfig&
     const userver::components::ComponentContext& context)
     : HttpHandlerBase(config, context) {
     
-    // Загружаем HTML-страницу при старте
+    // Load HTML-page on start
     std::ifstream file("/home/user/my_url_shortener/static/index.html");
     if (!file.is_open()) {
         throw std::runtime_error("Cannot open /home/user/my_url_shortener/static/index.html");

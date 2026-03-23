@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Сокращатель ссылок</title>
+    <title>URL shortener</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -56,8 +56,8 @@
     </style>
 </head>
 <body>
-    <h1>Сокращатель ссылок</h1>
-    <p>Вставьте длинную ссылку и получите короткую</p>
+    <h1>URL shortener</h1>
+    <p>Paste a long URL and get a short one</p>
     
     <form id="shortenForm">
         <div class="form-group">
@@ -65,7 +65,7 @@
             <input type="url" id="url" name="url" required 
                    placeholder="https://example.com/very/long/url">
         </div>
-        <button type="submit">Сократить</button>
+        <button type="submit">Make it short!</button>
     </form>
     
     <div id="result" class="result"></div>
@@ -79,7 +79,7 @@
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
                 
-            // Очищаем предыдущие сообщения
+            // clear previous inputs
             resultDiv.style.display = 'none';
             errorDiv.textContent = '';
                 
@@ -92,17 +92,17 @@
                 
                 if (!response.ok) {
                     const errorText = await response.text();
-                    throw new Error(errorText || 'Ошибка сервера');
+                    throw new Error(errorText || 'Server error');
                 }
                 
                 const data = await response.json();
                 const shortUrl = `${window.location.protocol}//${window.location.host}${data.short_url}`;
                 
                 resultDiv.innerHTML = `
-                    <strong>Короткая ссылка:</strong><br>
+                    <strong>Short URL:</strong><br>
                     <a href="${shortUrl}" target="_blank">${shortUrl}</a>
                     <br><br>
-                    <button onclick="copyToClipboard('${shortUrl}')">Копировать</button>
+                    <button onclick="copyToClipboard('${shortUrl}')">Сopy to clipboard</button>
                 `;
                 resultDiv.style.display = 'block';
                 
@@ -113,7 +113,7 @@
         
         function copyToClipboard(text) {
             navigator.clipboard.writeText(text).then(() => {
-                alert('Ссылка скопирована!');
+                alert('URL copied!');
             });
         }
     </script>

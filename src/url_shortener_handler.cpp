@@ -61,7 +61,18 @@ void UrlShortenerBase::IncrementClicks(const std::string& short_code) const {
 }
 
 std::string UrlShortenerBase::SaveUrl(const std::string& original_url) const {
-    // Генерируем уникальный короткий код
+    // Проверить, сгенерирована ли уже такая ссылка
+    auto existing = pg_cluster_->Execute(
+        userver::storages::postgres::ClusterHostType::kSlave,
+        "SELECT short_code FROM url_shortener.urls WHERE original_url = $1",
+        original_url
+    );
+    
+    if (!existing.IsEmpty()) {
+        return existing.AsSingleRow<std::string>();
+    }
+    
+    // Если не сгенерирована - сделать короткую
     std::string short_code;
     bool unique = false;
     

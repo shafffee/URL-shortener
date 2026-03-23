@@ -14,6 +14,7 @@
 
 #include <hello.hpp>
 #include <url_shortener_handler.hpp> 
+#include <static_handler.hpp> 
 
 int main(int argc, char* argv[]) {
     auto component_list =
@@ -28,6 +29,7 @@ int main(int argc, char* argv[]) {
             .Append<userver::components::Postgres>("postgres-db-1")
             .Append<my_url_shortener::ShortenHandler>()
             .Append<my_url_shortener::RedirectHandler>()
+            .Append<my_url_shortener::StaticPageHandler>()
         ;
 
     return userver::utils::DaemonMain(argc, argv, component_list);

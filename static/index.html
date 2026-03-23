@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сокращатель ссылок</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            display: none;
+        }
+        .result a {
+            color: #007bff;
+            text-decoration: none;
+        }
+        .error {
+            color: red;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Сокращатель ссылок</h1>
+    <p>Вставьте длинную ссылку и получите короткую</p>
+    
+    <form id="shortenForm">
+        <div class="form-group">
+            <label for="url">URL:</label>
+            <input type="url" id="url" name="url" required 
+                   placeholder="https://example.com/very/long/url">
+        </div>
+        <button type="submit">Сократить</button>
+    </form>
+    
+    <div id="result" class="result"></div>
+    <div id="error" class="error"></div>
+
+    <script>
+        const form = document.getElementById('shortenForm');
+        const resultDiv = document.getElementById('result');
+        const errorDiv = document.getElementById('error');
+        
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+                
+            // Очищаем предыдущие сообщения
+            resultDiv.style.display = 'none';
+            errorDiv.textContent = '';
+                
+            const url = document.getElementById('url').value;
+                
+            try {
+                const response = await fetch(`/shorten?url=${encodeURIComponent(url)}`, {
+                    method: 'POST',
+                });
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(errorText || 'Ошибка сервера');
+                }
+                
+                const data = await response.json();
+                const shortUrl = `${window.location.protocol}//${window.location.host}${data.short_url}`;
+                
+                resultDiv.innerHTML = `
+                    <strong>Короткая ссылка:</strong><br>
+                    <a href="${shortUrl}" target="_blank">${shortUrl}</a>
+                    <br><br>
+                    <button onclick="copyToClipboard('${shortUrl}')">Копировать</button>
+                `;
+                resultDiv.style.display = 'block';
+                
+            } catch (err) {
+                errorDiv.textContent = err.message;
+            }
+        });
+        
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Ссылка скопирована!');
+            });
+        }
+    </script>
+</body>
+</html>

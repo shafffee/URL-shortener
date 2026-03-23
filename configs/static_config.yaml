@@ -80,3 +80,8 @@ components_manager:
             path: /{short_code}
             method: GET
             task_processor: main-task-processor
+
+        handler-static-page:
+            path: /index
+            method: GET
+            task_processor: main-task-processor

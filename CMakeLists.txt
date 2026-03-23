@@ -25,6 +25,7 @@ add_library(
     src/greeting.cpp #
     src/hello.cpp #
     src/url_shortener_handler.cpp
+    src/static_handler.cpp
 )
 target_link_libraries(
     ${PROJECT_NAME}_objs
